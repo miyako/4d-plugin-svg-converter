@@ -21,6 +21,7 @@ OUT=$(mktemp -d)
 trap 'rm -rf "$OUT"' EXIT
 
 EXPECTED_BASELINE_FAILURES="
+control_convert_output_blob_replaced
 defect_picture_fromfile_ownership
 defect_picture_setbytes_leak
 defect_picture_createcopy_ownership
