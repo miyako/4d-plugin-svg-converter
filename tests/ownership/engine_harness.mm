@@ -421,7 +421,7 @@ void control_convert_errors() {
 
 void control_convert_output_blob_replaced() {
     PA_Picture pic = PA_CreatePicture((void *)kSvg.data(), (PA_long32)kSvg.size());
-    PA_Handle out = PA_NewHandle(8); /* existing BLOB content is released by the plugin */
+    PA_Handle out = PA_NewHandle(8), original = out; /* belongs to 4D: never released by the plugin */
     PA_long32 fmt = SVG_OUTPUT_PDF;
     PA_Variable keys = make_array<PA_long32>(eVK_ArrayLongint, {});
     PA_Variable values = make_array<double>(eVK_ArrayReal, {});
@@ -431,7 +431,9 @@ void control_convert_output_blob_replaced() {
     PluginBlock pb = { params, &ret, 0 };
     PluginMain(2, &pb);
     expect(ret == 0 && checked(out)->len == 4, "new BLOB returned");
-    expect(g_handles.size() == 3, "old BLOB released (new BLOB + two arrays live)");
+    expect(out != original && g_handles.count((Handle *)original), "old BLOB left for 4D to release");
+    PA_DisposeHandle(original); /* 4D */
+    expect(g_handles.size() == 3, "new BLOB + two arrays live");
     PA_DisposeHandle(out);
     PA_ClearVariable(&keys);
     PA_ClearVariable(&values);
